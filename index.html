@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PR Beat Calendar</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="brand">
+    <span class="brand-icon">&#128197;</span>
+    <div>
+      <h1>PR Beat Calendar</h1>
+      <p>Events tailored for every journalist</p>
+    </div>
+  </div>
+  <div class="header-controls">
+    <select id="beatSelect" class="beat-select">
+      <option value="all">&#127760; All Beats</option>
+      <option value="entertainment">&#127916; Entertainment</option>
+      <option value="auto">&#128663; Auto</option>
+      <option value="tech">&#128187; Tech</option>
+      <option value="enterprise">&#127970; Enterprise</option>
+      <option value="startups">&#128640; Startups</option>
+      <option value="fashion">&#128248; Fashion</option>
+      <option value="healthcare">&#127973;&#65039; Healthcare</option>
+      <option value="finance">&#128202; Finance</option>
+      <option value="sports">&#127942; Sports</option>
+    </select>
+    <button class="settings-btn" id="settingsBtn" title="Settings">&#9881;&#65039;</button>
+  </div>
+</header>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+
+  <!-- LEFT: Calendar -->
+  <div class="cal-pane">
+    <div class="cal-nav">
+      <button class="nav-arrow" id="prevBtn">&#8249;</button>
+      <h2 class="cal-heading" id="calHeading" title="Click to see all month events">January 2026</h2>
+      <button class="nav-arrow" id="nextBtn">&#8250;</button>
+    </div>
+
+    <div class="fetch-row">
+      <span class="fetch-status" id="fetchStatus">Not fetched yet for this beat</span>
+      <button class="fetch-btn" id="fetchBtn">&#128260; Fetch Events</button>
+    </div>
+
+    <div class="cal-grid" id="calGrid">
+      <!-- Rendered by JS -->
+    </div>
+
+    <div class="beat-legend" id="beatLegend"></div>
+  </div>
+
+  <!-- RIGHT: Events Panel -->
+  <div class="events-pane">
+    <div class="events-pane-hdr">
+      <div>
+        <h3 id="paneTitle">&#128205; Click a date or month</h3>
+        <p class="pane-subtitle" id="paneSubtitle">Select any date to see events</p>
+      </div>
+      <button class="add-btn" id="addEvtBtn">+ Add</button>
+    </div>
+    <div class="events-list" id="eventsList">
+      <div class="empty-state">
+        <div class="empty-emoji">&#128198;</div>
+        <p>Click on a date to see events.<br />Click the month name to see all events this month.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h3>&#9881;&#65039; Settings</h3>
+
+    <div class="field">
+      <label>Gemini API Key</label>
+      <div class="key-row">
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+        <button class="eye-btn" id="toggleKeyBtn">&#128065;</button>
+      </div>
+      <small>Free key from <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a> &rarr; Get API key</small>
+    </div>
+
+    <div class="field">
+      <label>AI Model</label>
+      <select id="modelInput">
+        <option value="gemini-2.0-flash">Gemini 2.0 Flash (Recommended)</option>
+        <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Region Focus</label>
+      <select id="regionInput">
+        <option value="India">India</option>
+        <option value="Global">Global</option>
+        <option value="South Asia">South Asia</option>
+        <option value="Asia Pacific">Asia Pacific</option>
+        <option value="USA">USA</option>
+      </select>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-ghost" id="cancelSettingsBtn">Cancel</button>
+      <button class="btn-primary" id="saveSettingsBtn">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EVENT MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h3>&#10133; Add Event</h3>
+
+    <div class="field">
+      <label>Event Title *</label>
+      <input type="text" id="aTitle" placeholder="e.g. CES 2026, Cannes Press Day..." />
+    </div>
+    <div class="fields-row">
+      <div class="field">
+        <label>Date *</label>
+        <input type="date" id="aDate" />
+      </div>
+      <div class="field">
+        <label>Beat</label>
+        <select id="aBeat">
+          <option value="entertainment">&#127916; Entertainment</option>
+          <option value="auto">&#128663; Auto</option>
+          <option value="tech">&#128187; Tech</option>
+          <option value="enterprise">&#127970; Enterprise</option>
+          <option value="startups">&#128640; Startups</option>
+          <option value="fashion">&#128248; Fashion</option>
+          <option value="healthcare">&#127973;&#65039; Healthcare</option>
+          <option value="finance">&#128202; Finance</option>
+          <option value="sports">&#127942; Sports</option>
+          <option value="other">&#128204; Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="fields-row">
+      <div class="field">
+        <label>Location</label>
+        <input type="text" id="aLoc" placeholder="Venue, City" />
+      </div>
+      <div class="field">
+        <label>Importance</label>
+        <select id="aImp">
+          <option value="high">&#128308; High — Must Cover</option>
+          <option value="medium" selected>&#128993; Medium — Worth Attending</option>
+          <option value="low">&#128994; Low — Good to Know</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Organizer</label>
+      <input type="text" id="aOrg" placeholder="Company / Organization" />
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="aDesc" placeholder="Brief description of the event..."></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-ghost" id="cancelAddBtn">Cancel</button>
+      <button class="btn-primary" id="saveEvtBtn">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
